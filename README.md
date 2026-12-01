@@ -1,0 +1,69 @@
+<img src="images/title.png" alt="design-sense" width="100%">
+
+# design-sense
+
+**AI 디자인에 부족한 균형과 센스를 보강하는 스킬** — Claude 스킬(v0.1.7)
+
+AI가 만든 디자인은 안정적입니다. 그래서 다 비슷합니다. design-sense 는 화면 · 슬라이드 · 카드를 만드는 다른 스킬과 함께 돌면서 세 가지를 거들어 줍니다.
+
+1. **내용의 목소리로 폰트를 고릅니다** — 누가 누구에게 무슨 말을 하는지 읽고, 보는 사람이 기억할 한 자리에는 과감한 한글 폰트부터 앉혀 봅니다.
+2. **스타일 그리드에서 짜임을 빌립니다** — 참조 이미지(미드저니 sref 그리드 등)의 색 톤 · 결 · 구성을 빌려 판을 다시 만듭니다. 그림 속 물건을 따라 그리지 않습니다.
+3. **잉크로 재고, 확대해서 다시 봅니다** — 화면에 실제로 찍힌 글자 · 그림으로 무게중심 · 상자 여백 · 붙음 · 축을 재고, 확대 시트로 한 번 더 확인합니다.
+
+design-sense 는 판을 직접 만들지 않습니다. 판은 부른 스킬이 만들고, design-sense 는 **폰트 결정 기록 · 그리드에서 받은 것 · 점검 표**를 돌려줍니다.
+
+## 소개 카드
+
+<p>
+<img src="images/cards/c1.png" width="49%"> <img src="images/cards/c2.png" width="49%">
+<img src="images/cards/c3.png" width="49%"> <img src="images/cards/c4.png" width="49%">
+<img src="images/cards/c5.png" width="49%"> <img src="images/cards/c6.png" width="49%">
+<img src="images/cards/c7.png" width="49%"> <img src="images/cards/c8.png" width="49%">
+</p>
+
+## 설치
+
+1. [`release/design-sense-v0.1.7.skill`](release/design-sense-v0.1.7.skill) 을 받습니다.
+2. Claude 에 다른 스킬처럼 .skill 파일로 설치합니다.
+3. 소스를 직접 보고 싶으면 [`design-sense/`](design-sense/) 폴더를 열어 보세요.
+
+필요한 것: python3 · Pillow · numpy · 균형 점검(html 판)은 playwright + chromium
+
+## 쓰는 법
+
+- 직접 부르기: `/design-sense` — 또는 "폰트 골라줘", "이 내용에 어울리는 폰트", "균형 봐줘", "디자인 점검해줘", "이 그리드로 톤 맞춰줘"
+- 직접 부르면 A(폰트) → A'(그리드가 있을 때) → B(점검) 순서로 돕니다.
+- 다른 스킬을 거쳐: motion-studio 처럼 부르는 자리를 넣은 스킬은 화면을 만들 때 저절로 거쳐 갑니다. 그 밖의 스킬에서는 `/design-sense` 로 직접 부르세요.
+
+| 단계 | 하는 일 |
+|---|---|
+| A. 만들기 전 | 목소리 읽기(이름 붙이기) → 기억할 한 자리 · 후보 무난 / 중간 / 과감 → 진짜 글자로 찍어 보기 → 자리별 결정 |
+| A'. 그리드가 있을 때 | 색 · 결 뽑기 → 그리드 칸 셋 이상에서 짜임 빌리기 → 장식 계획 |
+| B. 만든 뒤 | 원래 판과 나란히 → `check.py --zoom` → 확대 시트 보기 → 다른 눈(서브 에이전트) → 관계째 고치기 |
+
+## 폰트에 대해
+
+이 저장소에는 **폰트 파일이 들어 있지 않습니다.** design-sense 는 사용자 컴퓨터에 파일이 있는 폰트만 후보로 쓰고, 인터넷에서 자동으로 받지 않습니다. 필요한 폰트가 없으면 이름과 받는 곳을 알려 드립니다.
+
+- 결 표 · 받는 곳: [`design-sense/reference/fonts.md`](design-sense/reference/fonts.md)
+- 구글 폰트(OFL)는 [fonts.google.com](https://fonts.google.com) 에서, 그 밖의 폰트는 각 배포처의 약관을 확인하고 받아 주세요.
+
+## AI 에게 설명시키기
+
+[`design-sense.4ai.md`](design-sense.4ai.md) 는 AI 가 읽고 사람에게 설명하도록 쓴 안내 문서입니다([.4ai.md 형식](https://github.com/nk-mjk/4ai-md)). 이 파일을 Claude 에게 주고 "design-sense 가 뭐야?"라고 물어보세요.
+
+---
+
+## English summary
+
+**design-sense** is a Claude helper skill that adds the balance and design sense AI-made layouts often lack. It runs alongside skills that build screens, slides or cards, and does three things:
+
+1. **Picks Korean fonts from the voice of the content** — who is saying what to whom — and tries a bold font first for the one spot viewers should remember.
+2. **Borrows structure, not objects, from a style grid** (e.g. a Midjourney sref grid): color roles, texture and composition such as scale, cropping, empty space and color fields.
+3. **Measures balance by rendered ink** — center of weight, box padding, crowding, alignment — then double-checks with zoomed sheets.
+
+It does not build the page itself; it returns a font decision log, what was taken from the grid, and a check table. Install `release/design-sense-v0.1.7.skill` like any other Claude skill and call it with `/design-sense`. No font files are included. The skill documents are written in Korean.
+
+---
+
+만든 사람: 조남경 (NK.Cho) · [github.com/nk-mjk](https://github.com/nk-mjk)
