@@ -64,6 +64,10 @@ design-sense 는 판을 직접 만들지 않습니다. 판은 부른 스킬이 �
 
 It does not build the page itself; it returns a font decision log, what was taken from the grid, and a check table. Install `release/design-sense-v0.1.7.skill` like any other Claude skill and call it with `/design-sense`. No font files are included. The skill documents are written in Korean.
 
+## License
+
+[MIT](LICENSE) — 저작권 표시만 남기면 누구나 쓰고 고치고 나눌 수 있습니다. Free to use, modify and share; keep the copyright notice. 폰트는 들어 있지 않으며, 각 폰트는 그 배포처의 약관을 따릅니다.
+
 ---
 
 만든 사람: 조남경 (NK.Cho) · [github.com/nk-mjk](https://github.com/nk-mjk)
