@@ -43,6 +43,28 @@ design-sense 는 판을 직접 만들지 않습니다. 판은 부른 스킬이 �
 | A'. 그리드가 있을 때 | 색 · 결 뽑기 → 그리드 칸 셋 이상에서 짜임 빌리기 → 장식 계획 |
 | B. 만든 뒤 | 원래 판과 나란히(작게 보이는 자리면 `--at` 으로 줄여서도) → `check.py --zoom` → 확대 시트 보기 → 다른 눈(서브 에이전트) → 관계째 고치기 |
 
+## 예시 — 같은 과정, 다른 결과
+
+> ⚠ 아래는 **스킬을 시험하려고 지어낸 가상 원고**입니다. 「모퉁이 서가」 · 「반달 카레」는 실제 서점 · 가게가 아니고, 강의 · 메뉴 · 가격 · 날짜도 모두 지어낸 것입니다.
+
+0단계(쓰이는 자리)부터 같은 과정을 서로 다른 원고에 돌려 본 결과입니다. 원고마다 출발점이 다른 방향 셋을 만들고, 사람이 하나를 골랐습니다.
+
+**가상 예시 ① 그림책 강의 모집 × 인스타 피드**
+
+<img src="images/examples/ex1_lecture.jpg" width="100%" alt="가상 예시 1 — 그림책 강의 모집 공고 세 방향">
+
+- 자리의 사실: 피드에서 1 ~ 2초 스침 · 격자에서 4:5 가 잘려 보임 · 넘기는 캐러셀이 됨 · **캡션이 따로 붙음**
+- 캡션이 있으니 판에 다 넣지 않아도 됩니다. 그래서 "다 넣은 한 장" 대신 그림책처럼 넘기는 캐러셀(A)이 나왔습니다.
+
+**가상 예시 ② 카레집 겨울 신메뉴 × 가게 앞 입간판**
+
+<img src="images/examples/ex2_curry.jpg" width="100%" alt="가상 예시 2 — 카레집 신메뉴 입간판 세 방향">
+
+- 자리의 사실: 걸어가며 3 ~ 5m 에서 2 ~ 3초 · 판이 무릎 ~ 허리 높이라 **내려다봄** · 바로 옆이 문 · 가게 사람이 판에 직접 쓸 수 있음
+- 사람이 판을 내려다보니, 식탁 위 접시를 보는 시선 그대로 위에서 찍은 접시를 놓은 판(C)이 골라졌습니다. 글자 크기는 버릇이 아니라 읽는 거리에서 계산했습니다(A).
+
+두 예시 모두 셋이 서로 닮지 않았고, 폰트도 달랐습니다. 고른 판은 둘 다 **그림이 빈 자리를 채운 판**이었습니다 — 글자를 키워 빈 곳을 채운 판보다 안정적이었습니다. (그림은 코드로 그리지 않고 GPT 로 받았습니다.)
+
 ## 폰트에 대해
 
 이 저장소에는 **폰트 파일이 들어 있지 않습니다.** design-sense 는 사용자 컴퓨터에 파일이 있는 폰트만 후보로 쓰고, 인터넷에서 자동으로 받지 않습니다. 필요한 폰트가 없으면 이름과 받는 곳을 알려 드립니다.
@@ -65,7 +87,7 @@ design-sense 는 판을 직접 만들지 않습니다. 판은 부른 스킬이 �
 2. **Borrows structure, not objects, from a style grid** (e.g. a Midjourney sref grid): color roles, texture and composition such as scale, cropping, empty space and color fields.
 3. **Measures balance by the visible edges of rendered text and images** — center of weight, box padding, crowding, alignment — then double-checks with zoomed sheets.
 
-It does not build the page itself; it returns a place-and-direction log, a font decision log, what was taken from the grid, and a check table. Install `release/design-sense-v0.2.0.skill` like any other Claude skill and call it with `/design-sense`. No font files are included. The skill documents are written in Korean.
+See the two fictional examples above (the bookshop, curry shop, classes and prices are all made up for testing). It does not build the page itself; it returns a place-and-direction log, a font decision log, what was taken from the grid, and a check table. Install `release/design-sense-v0.2.0.skill` like any other Claude skill and call it with `/design-sense`. No font files are included. The skill documents are written in Korean.
 
 ## License
 
