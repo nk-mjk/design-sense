@@ -1,4 +1,5 @@
-"""design-sense 균형 점검 — 화면에 찍힌 잉크로 잰다 (v0.1.6)
+"""design-sense 균형 점검 — 화면에 찍힌 글자(보이는 글자 끝)로 잰다 (v0.2.0)
+  잉크 = 화면에 실제로 찍힌 글자 · 그림 픽셀(CSS 상자가 아니라 보이는 끝)
 
   python3 check.py 판1.html 판2.html … [옵션]
   python3 check.py 장면.png …                      (그림이면 무게중심만)
@@ -11,18 +12,20 @@
   --zoom 폴더                                    확대 시트(1:1 조각 · 걸린 자리에 빨간 상자) — 눈 확인은 이걸로 한다
   --sheet 모음.jpg                               형제 판을 한 장에 모아 무게중심 표적과 함께 저장(한눈 비교용 · 판정용 아님)
   --json 결과.json                               잰 값 저장
+  --at 360,168                                  쓰이는 크기로 줄여 보기 — 판 폭을 이 너비들로 줄여 밝은 · 어두운 바탕에 나란히(<판>_작게.png · --zoom 폴더 또는 지금 폴더)
+                                                썸네일 · 목록 · 피드처럼 작게 보이는 자리에서 쓴다 · 판정은 눈으로
 
 재는 것 (balance.md 5층 표)
-  무게   판 뿌리 색(없으면 가장자리 최빈색)을 바탕으로 차이 70 넘는 픽셀의 무게중심 · 가로 0.42~0.58 · 세로 0.42~0.62
-  안전   글자 요소 잉크가 안전 영역 밖
-  상자   글자가 앉은 상자(탭 · 칩 · 이름표 · 쪽지 · 카드 · 글자 뒤에 깔린 띠) 안 글자 잉크만(다른 요소 숨기고 · 기울기 풀고)
+  무게   판 뿌리 색(없으면 가장자리 최빈색)을 바탕으로 차이 70 넘는 픽셀의 무게중심 · 가로 0.42~0.58 · 세로 0.42~0.62 (경고 — 벗어나면 눈으로 본다)
+  안전   보이는 글자가 안전 영역 밖
+  상자   글자가 앉은 상자(탭 · 칩 · 이름표 · 쪽지 · 카드 · 글자 뒤에 깔린 띠) 안 보이는 글자만(다른 요소 숨기고 · 기울기 풀고)
          한 줄짜리 상자는 위 = 아래 ±2 · 모든 상자 여백 = 위아래 ≥ max(6, 글자 × 0.3) · 옆 ≥ max(8, 글자 × 0.5) — 한글은 네모를 꽉 채워 같은 여백도 좁아 보인다
-  붙음   위아래 글자 잉크 간격 < max(8, 작은 글자 × 0.15) · 같은 크기 줄끼리는 < max(6, 글자 × 0.10) · 겹치면 겹침
+  붙음   위아래 보이는 글자 간격 < max(8, 작은 글자 × 0.15) · 같은 크기 줄끼리는 < max(6, 글자 × 0.10) · 겹치면 겹침
   밑줄   얇은 막대(높이 ≤ 16 · 폭 ≥ 높이 × 3)의 양끝이 위 낱말 양끝과 8px 넘게 다름 · 위 글자와 6~24px 밖 · 아래 글자와 < max(12, 아래 글자 × 0.2)
          (기울기 뺀 제 크기로 가림 · 부모 폭 60% 넘는 칸 나눔 줄 · 공책 줄은 글자에 닿는지만)
   축     큰 글자(≥ 40px) · 큰 상자 왼끝끼리 3~24px 차이(목업 안쪽은 뺌)
   띄어   56px 이상 글자의 낱말 사이 > 글자 크기 × 0.42
-  닿음   작은 장식 · 그림이 글자 잉크나 글자 있는 상자에 반쯤 걸침
+  닿음   작은 장식 · 그림이 보이는 글자나 글자 있는 상자에 반쯤 걸침
   형제   무게중심이 판들 가운데값에서 0.08 넘게 떨어진 판
 숫자는 일부만 잰다 — 확대 시트를 판마다 보고 balance.md 표의 눈 칸을 채운다.
 """
@@ -36,7 +39,7 @@ def opt(name, default=None, many=False):
         if x == name and i + 1 < len(a): vals.append(a[i + 1])
     return vals if many else (vals[-1] if vals else default)
 
-FLAGS = {'--safe', '--viewport', '--rewrite', '--map', '--sheet', '--json', '--zoom'}
+FLAGS = {'--safe', '--viewport', '--rewrite', '--map', '--sheet', '--json', '--zoom', '--at'}
 files = []; skip = False
 for x in sys.argv[1:]:
     if skip: skip = False; continue
@@ -323,7 +326,7 @@ for f, r in res.items():
     lines += [f"축      {x['a']}({x['xa']}) ↔ {x['b']}({x['xb']})" for x in rel.get('축', [])]
     lines += [f"띄어    {x['n']}: {x['msg']}" for x in rel.get('띄어', [])]
     lines += [f"닿음    {x['a']} ↔ {x['b']}" for x in rel.get('닿음', [])]
-    if not (0.42 <= r['cx'] <= 0.58 and 0.42 <= r['cy'] <= 0.62): lines.insert(0, '무게    범위 밖 — 고친다')
+    if not (0.42 <= r['cx'] <= 0.58 and 0.42 <= r['cy'] <= 0.62): lines.insert(0, '무게    범위 밖 — 눈으로 확인(왼쪽 정렬 글 판 · 그림이 판인 판은 넘어도 될 수 있음 · 이유를 기록)')
     total += len(lines)
     print('\n'.join('  ' + l for l in lines) if lines else '  걸린 것 없음 — 확대 시트로 눈 칸을 본다')
 print(f"\n걸린 것 {total}개 · 숫자는 일부만 잰다 — 확대 시트를 판마다 보고 balance.md 5층 표의 눈 칸을 채운다")
@@ -340,6 +343,19 @@ if ZOOM:
         while y < bot:
             k += 1; im.crop((0, y, im.width, min(bot, y + 480))).save(f'{ZOOM}/{pathlib.Path(f).stem}_{k}.png'); y += 480
     print('확대 시트:', ZOOM)
+
+if opt('--at'):
+    widths = [int(v) for v in opt('--at').split(',') if v.strip()]
+    for f in files:
+        im = Image.open(shots[f]).convert('RGB'); pad = 20
+        smalls = [im.resize((w_, max(1, round(im.height * w_ / im.width))), Image.LANCZOS) for w_ in widths]
+        rowh = max(s_.height for s_ in smalls) + 2 * pad; W_ = sum(s_.width for s_ in smalls) + pad * (len(smalls) + 1)
+        sh = Image.new('RGB', (W_, rowh * 2))
+        for row, bg in enumerate(('#FFFFFF', '#0F0F0F')):
+            ImageDraw.Draw(sh).rectangle([0, row * rowh, W_, (row + 1) * rowh], fill=bg); x = pad
+            for s_ in smalls: sh.paste(s_, (x, row * rowh + pad)); x += s_.width + pad
+        out = os.path.join(ZOOM or '.', f'{pathlib.Path(f).stem}_작게.png'); sh.save(out)
+    print('작게 본 판:', ZOOM or '.', '(<판>_작게.png · 밝은 / 어두운 바탕)')
 
 if opt('--json'): json.dump(res, open(opt('--json'), 'w'), ensure_ascii=False, indent=1)
 if opt('--sheet'):

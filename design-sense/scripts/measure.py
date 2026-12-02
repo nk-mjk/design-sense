@@ -1,4 +1,4 @@
-"""design-sense 폰트 결 재기 — 200px 로 찍어 잉크로 잰다.
+"""design-sense 폰트 결 재기 — 200px 로 찍어 보이는 글자로 잰다.
 
   python3 measure.py a.ttf b.otf … [-o 결과.json]
 
