@@ -15,6 +15,8 @@ CSS 상자로 맞추면 폰트마다 다른 위 · 옆 여백 때문에 선이 �
   bw=<id>       아래끝을 <id> 의 아래끝과 같게
 여러 번(최대 16) 돌려 맞춘 html 을 같은 파일에 덮어쓰고, 같은 이름 png 를 찍고, 보이는 상자 표를 돌려준다.
 """
+import sys as _s
+if len(_s.argv) < 2 or _s.argv[1] in ('-h', '--help'): _s.exit(__doc__)
 import sys, json, pathlib, io
 import numpy as np
 from PIL import Image

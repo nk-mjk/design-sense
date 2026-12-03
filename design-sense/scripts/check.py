@@ -1,4 +1,4 @@
-"""design-sense 균형 점검 — 화면에 찍힌 글자(보이는 글자 끝)로 잰다 (v0.2.0)
+"""design-sense 균형 점검 — 화면에 찍힌 글자(보이는 글자 끝)로 잰다 (v0.2.1)
   잉크 = 화면에 실제로 찍힌 글자 · 그림 픽셀(CSS 상자가 아니라 보이는 끝)
 
   python3 check.py 판1.html 판2.html … [옵션]
@@ -9,16 +9,19 @@
   --viewport 1080x1920                          판 크기(없으면 html 첫 'width: Npx; height: Npx' · 그다음 1920x1080)
   --rewrite /_font/=./fonts                     html 안 경로 앞부분을 로컬 폴더로 바꿔 찍기(여러 번 가능)
   --map map.json                                /_blob/<키> 같은 경로를 파일로 바꾸는 표 {"키": "파일"} (캔버스 판)
-  --zoom 폴더                                    확대 시트(1:1 조각 · 걸린 자리에 빨간 상자) — 눈 확인은 이걸로 한다
+  --zoom 폴더                                    걸린 자리만 1:1로 잘라 저장(<판>_걸림N.png · 빨간 상자) — 걸린 것이 없으면 만들지 않는다
+  --zoom-all                                    (--zoom 과 함께) 판 전체를 480px 띠로 잘라 저장(<판>_N.png · 꼼꼼한 길)
+  --png 폴더                                     판을 그대로 png 로 저장(<판>.png · 유저에게 넘길 완성본)
+  --md 기록.md                                   점검 표를 마크다운으로 덧붙여 쓴다(design-sense_기록.md 에 바로)
   --sheet 모음.jpg                               형제 판을 한 장에 모아 무게중심 표적과 함께 저장(한눈 비교용 · 판정용 아님)
   --json 결과.json                               잰 값 저장
   --at 360,168                                  쓰이는 크기로 줄여 보기 — 판 폭을 이 너비들로 줄여 밝은 · 어두운 바탕에 나란히(<판>_작게.png · --zoom 폴더 또는 지금 폴더)
                                                 썸네일 · 목록 · 피드처럼 작게 보이는 자리에서 쓴다 · 판정은 눈으로
 
 재는 것 (balance.md 5층 표)
-  무게   판 뿌리 색(없으면 가장자리 최빈색)을 바탕으로 차이 70 넘는 픽셀의 무게중심 · 가로 0.42~0.58 · 세로 0.42~0.62 (경고 — 벗어나면 눈으로 본다)
+  무게   판 뿌리 색(없으면 가장자리 최빈색)을 바탕으로 차이 70 넘는 픽셀의 무게중심 — 값만 적는다(걸린 것에 세지 않음 · 쏠려 보일 때만 눈으로)
   안전   보이는 글자가 안전 영역 밖
-  상자   글자가 앉은 상자(탭 · 칩 · 이름표 · 쪽지 · 카드 · 글자 뒤에 깔린 띠) 안 보이는 글자만(다른 요소 숨기고 · 기울기 풀고)
+  상자   글자가 앉은 상자(탭 · 칩 · 이름표 · 쪽지 · 카드 · 글자 뒤에 깔린 띠) 안 보이는 글자만(다른 요소 숨기고 · 기울기만 풀고 · 가운데 맞춤 이동은 그대로)
          한 줄짜리 상자는 위 = 아래 ±2 · 모든 상자 여백 = 위아래 ≥ max(6, 글자 × 0.3) · 옆 ≥ max(8, 글자 × 0.5) — 한글은 네모를 꽉 채워 같은 여백도 좁아 보인다
   붙음   위아래 보이는 글자 간격 < max(8, 작은 글자 × 0.15) · 같은 크기 줄끼리는 < max(6, 글자 × 0.10) · 겹치면 겹침
   밑줄   얇은 막대(높이 ≤ 16 · 폭 ≥ 높이 × 3)의 양끝이 위 낱말 양끝과 8px 넘게 다름 · 위 글자와 6~24px 밖 · 아래 글자와 < max(12, 아래 글자 × 0.2)
@@ -27,11 +30,13 @@
   띄어   56px 이상 글자의 낱말 사이 > 글자 크기 × 0.42
   닿음   작은 장식 · 그림이 보이는 글자나 글자 있는 상자에 반쯤 걸침
   형제   무게중심이 판들 가운데값에서 0.08 넘게 떨어진 판
-숫자는 일부만 잰다 — 확대 시트를 판마다 보고 balance.md 표의 눈 칸을 채운다.
+숫자는 일부만 잰다 — 모음 · 작게 본 판을 보고, 걸린 자리는 확대 조각으로 본다(balance.md).
 """
 import sys, re, os, json, pathlib, statistics
 import numpy as np
 from PIL import Image, ImageDraw
+
+if len(sys.argv) < 2 or sys.argv[1] in ('-h', '--help'): sys.exit(__doc__)
 
 def opt(name, default=None, many=False):
     a = sys.argv; vals = []
@@ -39,11 +44,13 @@ def opt(name, default=None, many=False):
         if x == name and i + 1 < len(a): vals.append(a[i + 1])
     return vals if many else (vals[-1] if vals else default)
 
-FLAGS = {'--safe', '--viewport', '--rewrite', '--map', '--sheet', '--json', '--zoom', '--at'}
+FLAGS = {'--safe', '--viewport', '--rewrite', '--map', '--sheet', '--json', '--zoom', '--at', '--png', '--md'}
+BOOL = {'--zoom-all'}
 files = []; skip = False
 for x in sys.argv[1:]:
     if skip: skip = False; continue
     if x in FLAGS: skip = True; continue
+    if x in BOOL: continue
     files.append(x)
 if not files: sys.exit(__doc__)
 
@@ -259,7 +266,8 @@ if html:
                 t['ink'] = [int(cs.min()), int(rs.min()), int(cs.max()), int(rs.max())] if len(rs) and len(cs) else None
             S = pg.evaluate(JS_SHAPES, w * hh)
             # 상자 — 기울기 풀고 · 다른 요소 숨기고
-            pg.evaluate("() => document.querySelectorAll('*').forEach(e => { if (getComputedStyle(e).transform !== 'none') e.style.transform = 'none' })")
+            pg.evaluate("""() => document.querySelectorAll('*').forEach(e => { const tr = getComputedStyle(e).transform; if (tr === 'none') return;
+                const m = new DOMMatrix(tr); if (Math.abs(m.b) > 1e-3 || Math.abs(m.c) > 1e-3 || Math.abs(m.a - m.d) > 1e-3) e.style.transform = `translate(${m.e}px, ${m.f}px)` })""")   # 기울기 · 크기만 풀고 가운데 맞춤 이동은 남긴다
             boxes = pg.evaluate(JS_BOXES)
             pg.add_style_tag(content='body *:not([data-dsv]) { visibility: hidden !important } [data-dsv] { visibility: visible !important }')
             bx = []
@@ -313,7 +321,7 @@ def tight(b):   # 상자 안 여백이 글자 크기에 비해 좁음
 total = 0
 for f, r in res.items():
     st = pathlib.Path(f).stem
-    wt = f"무게 {r['cx']} · {r['cy']}" + (' ⚠범위' if not (0.42 <= r['cx'] <= 0.58 and 0.42 <= r['cy'] <= 0.62) else '') + (' ⚠형제' if r['sibling_off'] else '')
+    wt = f"무게 {r['cx']} · {r['cy']}" + (' · 형제 판과 다름' if r['sibling_off'] else '')
     print(f"\n■ {st}  ({wt})")
     lines = []
     if SAFE: lines += [f"안전 밖  {o['n']} {o['ink']}" for o in r['safe_out']]
@@ -326,10 +334,9 @@ for f, r in res.items():
     lines += [f"축      {x['a']}({x['xa']}) ↔ {x['b']}({x['xb']})" for x in rel.get('축', [])]
     lines += [f"띄어    {x['n']}: {x['msg']}" for x in rel.get('띄어', [])]
     lines += [f"닿음    {x['a']} ↔ {x['b']}" for x in rel.get('닿음', [])]
-    if not (0.42 <= r['cx'] <= 0.58 and 0.42 <= r['cy'] <= 0.62): lines.insert(0, '무게    범위 밖 — 눈으로 확인(왼쪽 정렬 글 판 · 그림이 판인 판은 넘어도 될 수 있음 · 이유를 기록)')
-    total += len(lines)
-    print('\n'.join('  ' + l for l in lines) if lines else '  걸린 것 없음 — 확대 시트로 눈 칸을 본다')
-print(f"\n걸린 것 {total}개 · 숫자는 일부만 잰다 — 확대 시트를 판마다 보고 balance.md 5층 표의 눈 칸을 채운다")
+    total += len(lines); r['lines'] = lines
+    print('\n'.join('  ' + l for l in lines) if lines else '  걸린 것 없음')
+print(f"\n걸린 것 {total}개 · 숫자는 일부만 잰다 — 모음 · 작게 본 판은 눈으로 본다")
 
 if ZOOM:
     for f, r in res.items():
@@ -338,11 +345,22 @@ if ZOOM:
         marks = [x['box'] for k in ('붙음', '밑줄', '축', '띄어', '닿음') for x in rel.get(k, [])]
         marks += [b['box'] for b in r['boxes'] if (b.get('one') and abs(b['top'] - b['bot']) > 2) or tight(b)] + [o['ink'] for o in r['safe_out']]
         for bx in marks: d.rectangle([bx[0] - 6, bx[1] - 6, bx[2] + 6, bx[3] + 6], outline='#FF1E1E', width=4)
-        H = im.height; top = max(0, (SAFE[0] - 60) if SAFE else 0); bot = min(H, (H - SAFE[1] + 60) if SAFE else H)
-        k = 0; y = top
-        while y < bot:
-            k += 1; im.crop((0, y, im.width, min(bot, y + 480))).save(f'{ZOOM}/{pathlib.Path(f).stem}_{k}.png'); y += 480
-    print('확대 시트:', ZOOM)
+        st = pathlib.Path(f).stem
+        if '--zoom-all' in sys.argv:   # 꼼꼼한 길 — 판 전체를 띠로
+            H = im.height; top = max(0, (SAFE[0] - 60) if SAFE else 0); bot = min(H, (H - SAFE[1] + 60) if SAFE else H)
+            k = 0; y = top
+            while y < bot:
+                k += 1; im.crop((0, y, im.width, min(bot, y + 480))).save(f'{ZOOM}/{st}_{k}.png'); y += 480
+        else:   # 빠른 길 — 걸린 자리만(가까운 자리는 한 조각으로)
+            groups = []
+            for bx in sorted(marks, key=lambda b: b[1]):
+                g = [bx[0] - 80, bx[1] - 80, bx[2] + 80, bx[3] + 80]
+                if groups and inter(groups[-1], g) > 0:
+                    G = groups[-1]; groups[-1] = [min(G[0], g[0]), min(G[1], g[1]), max(G[2], g[2]), max(G[3], g[3])]
+                else: groups.append(g)
+            for k, g in enumerate(groups, 1):
+                im.crop((max(0, int(g[0])), max(0, int(g[1])), min(im.width, int(g[2])), min(im.height, int(g[3])))).save(f'{ZOOM}/{st}_걸림{k}.png')
+    print('확대:', ZOOM, '(걸린 자리만 · <판>_걸림N.png)' if '--zoom-all' not in sys.argv else '(판 전체 띠)')
 
 if opt('--at'):
     widths = [int(v) for v in opt('--at').split(',') if v.strip()]
@@ -357,6 +375,19 @@ if opt('--at'):
         out = os.path.join(ZOOM or '.', f'{pathlib.Path(f).stem}_작게.png'); sh.save(out)
     print('작게 본 판:', ZOOM or '.', '(<판>_작게.png · 밝은 / 어두운 바탕)')
 
+if opt('--png'):
+    os.makedirs(opt('--png'), exist_ok=True)
+    for f in files:
+        if f.lower().endswith(('.html', '.htm')): Image.open(shots[f]).save(os.path.join(opt('--png'), pathlib.Path(f).stem + '.png'))
+    print('판 png:', opt('--png'))
+if opt('--md'):
+    import datetime
+    md = [f"\n### 점검 · check.py · {datetime.datetime.now():%m-%d %H:%M}", '| 판 | 무게 | 걸린 것 |', '|---|---|---|']
+    for f, r in res.items():
+        md.append(f"| {pathlib.Path(f).stem} | {r['cx']} · {r['cy']} | {' / '.join(l.strip() for l in r.get('lines', [])) or '없음'} |")
+    md.append('- 눈으로 본 것: (적는다) · 못 본 것: (적는다)')
+    with open(opt('--md'), 'a', encoding='utf-8') as fh: fh.write('\n'.join(md) + '\n')
+    print('기록:', opt('--md'))
 if opt('--json'): json.dump(res, open(opt('--json'), 'w'), ensure_ascii=False, indent=1)
 if opt('--sheet'):
     ims = [Image.open(shots[f]).convert('RGB') for f in files]

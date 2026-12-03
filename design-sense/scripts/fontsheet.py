@@ -11,6 +11,8 @@
 빠진 글자(폰트에 없는 글자)가 있으면 이름 옆에 ⚠ 로 적는다 — 그 후보는 뺀다.
 보는 순서: 그대로 읽히는가 → 목소리 → 무게 (결은 그다음).
 """
+import sys as _s
+if len(_s.argv) < 2 or _s.argv[1] in ('-h', '--help'): _s.exit(__doc__)
 import sys, os
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont

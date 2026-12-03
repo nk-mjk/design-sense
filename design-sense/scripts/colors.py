@@ -6,6 +6,8 @@ dominant = 면적이 큰 색(바탕 · 글자색 후보) · accent = 채도 · �
 --pick 로 눈으로 고른 자리의 색을 더 찍는다(작은 면적의 핵심색은 숫자에 안 잡힐 수 있다 — 9칸 그리드면 칸 하나를 크게 보고 찍기).
 -o 를 주면 색 칩 그림을 만든다 — 판 색 계획과 나란히 놓고 본다.
 """
+import sys as _s
+if len(_s.argv) < 2 or _s.argv[1] in ('-h', '--help'): _s.exit(__doc__)
 import sys, json, colorsys
 from collections import Counter
 from PIL import Image, ImageDraw

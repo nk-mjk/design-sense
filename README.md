@@ -2,7 +2,7 @@
 
 # design-sense
 
-**AI 디자인에 부족한 균형과 센스를 보강하는 스킬** — Claude 스킬(v0.2.0)
+**AI 디자인에 부족한 균형과 센스를 보강하는 스킬** — Claude 스킬(v0.2.1)
 
 AI가 만든 디자인은 안정적입니다. 그래서 다 비슷합니다. design-sense 는 화면 · 슬라이드 · 카드를 만드는 다른 스킬과 함께 돌면서 네 가지를 거들어 줍니다.
 
@@ -24,7 +24,7 @@ design-sense 는 판을 직접 만들지 않습니다. 판은 부른 스킬이 �
 
 ## 설치
 
-1. [`release/design-sense-v0.2.0.skill`](release/design-sense-v0.2.0.skill) 을 받습니다.
+1. [`release/design-sense-v0.2.1.skill`](release/design-sense-v0.2.1.skill) 을 받습니다.
 2. Claude 에 다른 스킬처럼 .skill 파일로 설치합니다.
 3. 소스를 직접 보고 싶으면 [`design-sense/`](design-sense/) 폴더를 열어 보세요.
 
@@ -41,7 +41,7 @@ design-sense 는 판을 직접 만들지 않습니다. 판은 부른 스킬이 �
 | 0. 형식 정하기 전 | 쓰이는 자리(모르면 하나만 묻기) → 자리의 사실 · 내용의 모양 → 방향 2 ~ 3 → 보여 드리고 추천 하나 · 고칠 데 한 번 묻기 |
 | A. 만들기 전 | 목소리 읽기(이름 붙이기) → 기억할 한 자리 · 후보 무난 / 중간 / 과감 → 진짜 글자로 찍어 보기 → 자리별 결정 |
 | A'. 그리드가 있을 때 | 색 · 결 뽑기 → 그리드 칸 셋 이상에서 짜임 빌리기 → 장식 계획 |
-| B. 만든 뒤 | 원래 판과 나란히(작게 보이는 자리면 `--at` 으로 줄여서도) → `check.py --zoom` → 확대 시트 보기 → 다른 눈(서브 에이전트) → 관계째 고치기 |
+| B. 만든 뒤 (고른 판만) | 원래 판과 나란히 → `check.py --zoom --at --sheet --png --md` 한 번 → 모음 · 작게 본 판 · 걸린 조각 보기 → 관계째 고치기 · "꼼꼼히"라고 하면 판 전체 확대 시트 + 다른 눈(서브 에이전트) |
 
 ## 예시 — 같은 과정, 다른 결과
 
@@ -69,7 +69,7 @@ design-sense 는 판을 직접 만들지 않습니다. 판은 부른 스킬이 �
 
 이 저장소에는 **폰트 파일이 들어 있지 않습니다.** design-sense 는 사용자 컴퓨터에 파일이 있는 폰트만 후보로 쓰고, 인터넷에서 자동으로 받지 않습니다. 필요한 폰트가 없으면 이름과 받는 곳을 알려 드립니다.
 
-- 결 표 · 받는 곳: [`design-sense/reference/fonts.md`](design-sense/reference/fonts.md)
+- 결 표 · 받는 곳: [`design-sense/reference/fonts.md`](design-sense/reference/fonts.md) · 57종 표 [`fonts-table.md`](design-sense/reference/fonts-table.md)
 - 구글 폰트(OFL)는 [fonts.google.com](https://fonts.google.com) 에서, 그 밖의 폰트는 각 배포처의 약관을 확인하고 받아 주세요.
 
 ## AI 에게 설명시키기
@@ -87,7 +87,7 @@ design-sense 는 판을 직접 만들지 않습니다. 판은 부른 스킬이 �
 2. **Borrows structure, not objects, from a style grid** (e.g. a Midjourney sref grid): color roles, texture and composition such as scale, cropping, empty space and color fields.
 3. **Measures balance by the visible edges of rendered text and images** — center of weight, box padding, crowding, alignment — then double-checks with zoomed sheets.
 
-See the two fictional examples above (the bookshop, curry shop, classes and prices are all made up for testing). It does not build the page itself; it returns a place-and-direction log, a font decision log, what was taken from the grid, and a check table. Install `release/design-sense-v0.2.0.skill` like any other Claude skill and call it with `/design-sense`. No font files are included. The skill documents are written in Korean.
+See the two fictional examples above (the bookshop, curry shop, classes and prices are all made up for testing). It does not build the page itself; it returns a place-and-direction log, a font decision log, what was taken from the grid, and a check table. Install `release/design-sense-v0.2.1.skill` like any other Claude skill and call it with `/design-sense`. No font files are included. The skill documents are written in Korean.
 
 ## License
 

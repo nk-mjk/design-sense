@@ -12,6 +12,8 @@
   stem         ㅣ 두께(em) — 무게 (0.05 가늚 · 0.08 보통 · 0.12 굵음 · 0.16+ 아주 굵음)
   contrast     ㅣ 두께 / ㅡ 두께 — 1.5 이상 큼(명조 · 붓끝)
 """
+import sys as _s
+if len(_s.argv) < 2 or _s.argv[1] in ('-h', '--help'): _s.exit(__doc__)
 import sys, os, json
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
